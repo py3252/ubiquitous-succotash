@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My ToDo List</title>
+
+    <style>
+        /* =========================
+           1. ページ全体
+        ========================= */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px 15px;
+            min-height: 100vh;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            color: #40566e;
+
+            background: linear-gradient(
+                135deg,
+                #d8f0ff,
+                #c9dfff,
+                #dedbff,
+                #e8e5ff
+            );
+
+            background-size: 300% 300%;
+            animation: gradientMove 15s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+
+
+        /* =========================
+           2. アプリ本体
+        ========================= */
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            margin: 25px auto;
+            padding: 28px 24px;
+
+            background: rgba(255, 255, 255, 0.96);
+
+            border: 2px solid #c4ddf5;
+            border-radius: 22px;
+
+            box-shadow:
+                0 12px 35px rgba(80, 120, 180, 0.16);
+        }
+
+
+        /* =========================
+           3. タイトル・時計
+        ========================= */
+
+        h1 {
+            margin: 0 0 10px;
+            text-align: center;
+            font-size: 30px;
+            letter-spacing: 1px;
+
+            background: linear-gradient(
+                90deg,
+                #438bc5,
+                #7776d8,
+                #55b9d9
+            );
+
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .date {
+            text-align: center;
+            color: #7897b9;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+
+        .clock {
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
+            margin-bottom: 25px;
+
+            background: linear-gradient(
+                90deg,
+                #438bc5,
+                #7776d8,
+                #55b9d9
+            );
+
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+
+        /* =========================
+           4. 入力エリア
+        ========================= */
+
+        .input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            margin-bottom: 22px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 13px 14px;
+            font-size: 15px;
+
+            border: 1.5px solid #c5dcef;
+            border-radius: 11px;
+
+            background: #f8fcff;
+            color: #40566e;
+        }
+
+        input[type="date"],
+        input[type="time"] {
+            padding: 10px;
+            font-size: 14px;
+
+            border: 1.5px solid #c5dcef;
+            border-radius: 9px;
+
+            background: #f8fcff;
+            color: #526b87;
+        }
+
+        input:focus {
+            outline: 3px solid #c7e3ff;
+            border-color: #78b8e9;
+        }
+
+        .input-datetime {
+            display: flex;
+            gap: 9px;
+        }
+
+        .input-datetime input {
+            flex: 1;
+            min-width: 0;
+        }
+
+
+        /* =========================
+           5. ボタン
+        ========================= */
+
+        button {
+            padding: 10px 14px;
+            border: 1px solid #c2d9f0;
+            border-radius: 10px;
+
+            background: linear-gradient(
+                135deg,
+                #e4f3ff,
+                #e8e8ff
+            );
+
+            color: #507ba6;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+
+            transition:
+                transform 0.2s,
+                box-shadow 0.2s,
+                background 0.2s;
+        }
+
+        button:hover {
+            background: linear-gradient(
+                135deg,
+                #c9e6ff,
+                #d7d7ff
+            );
+
+            transform: translateY(-2px);
+
+            box-shadow:
+                0 4px 10px rgba(90, 130, 190, 0.15);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:focus-visible {
+            outline: 3px solid #75b8ed;
+            outline-offset: 3px;
+        }
+
+
+        /* 追加ボタン */
+
+        #addButton {
+            padding: 13px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            color: white;
+
+            background: linear-gradient(
+                90deg,
+                #55a9df,
+                #777bdc,
+                #58bfd9
+            );
+
+            box-shadow:
+                0 4px 12px rgba(85, 145, 210, 0.2);
+        }
+
+        #addButton:hover {
+            background: linear-gradient(
+                90deg,
+                #388fc9,
+                #6668cb,
+                #3ca9c8
+            );
+
+            box-shadow:
+                0 6px 15px rgba(85, 145, 210, 0.28);
+        }
+
+
+        /* =========================
+           6. 件数表示
+        ========================= */
+
+        .count-area {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+
+            margin: 18px 0;
+            padding: 13px 15px;
+
+            background: linear-gradient(
+                100deg,
+                #edf8ff,
+                #f0f0ff
+            );
+
+            border: 1px solid #d9e8f8;
+            border-radius: 12px;
+
+            color: #6485aa;
+            font-size: 14px;
+        }
+
+
+        /* =========================
+           7. ToDoリスト
+        ========================= */
+
+        #todoList {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .todo-item {
+            padding: 16px 7px;
+            border-bottom: 1px solid #e2edf7;
+        }
+
+        .todo-main {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+        }
+
+        .todo-text {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .todo-text.completed {
+            text-decoration: line-through;
+            color: #a7b5c4;
+        }
+
+        .todo-datetime {
+            margin: 8px 0 8px 30px;
+            color: #7899b8;
+            font-size: 12px;
+        }
+
+
+        /* =========================
+           8. 猫のチェックボックス
+        ========================= */
+
+        .cat-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+
+            width: 32px;
+            height: 32px;
+            margin: 0;
+            padding: 0;
+
+            flex-shrink: 0;
+            cursor: pointer;
+
+            display: grid;
+            place-items: center;
+
+            background: transparent;
+            border: none;
+            border-radius: 50%;
+        }
+
+        /* 未完了：泣いている猫 */
+        .cat-checkbox::before {
+            content: "😿";
+            font-size: 25px;
+            transition: transform 0.2s;
+        }
+
+        /* 完了：ハート目の猫 */
+        .cat-checkbox:checked::before {
+            content: "😻";
+        }
+
+        /* マウスを乗せたとき */
+        .cat-checkbox:hover::before {
+            transform: scale(1.2);
+        }
+
+        /* キーボード操作時 */
+        .cat-checkbox:focus-visible {
+            outline: 2px solid #75b8ed;
+            border-radius: 50%;
+        }
+
+
+        /* =========================
+           9. 編集・削除ボタン
+        ========================= */
+
+        .todo-buttons {
+            display: flex;
+            gap: 8px;
+            margin: 9px 0 0 30px;
+        }
+
+        .todo-buttons button {
+            font-size: 12px;
+            padding: 7px 12px;
+        }
+
+        .edit-button {
+            background: #e8f3ff;
+            color: #5488b5;
+            border-color: #c9def3;
+        }
+
+        .delete-button {
+            background: #f0efff;
+            color: #7775bb;
+            border-color: #d8d7f3;
+        }
+
+
+        /* =========================
+           10. 日時編集エリア
+        ========================= */
+
+        .edit-area {
+            display: none;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 12px 0 0 30px;
+        }
+
+        .edit-area input {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .edit-area button {
+            padding: 8px 12px;
+        }
+
+
+        /* =========================
+           11. 空のときの表示
+        ========================= */
+
+        .empty-message {
+            text-align: center;
+            padding: 28px 10px;
+            color: #829fba;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+
+        /* =========================
+           12. スマートフォン対応
+        ========================= */
+
+        @media (max-width: 480px) {
+
+            body {
+                padding: 12px 10px;
+            }
+
+            .container {
+                margin: 15px auto;
+                padding: 23px 16px;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+
+            .clock {
+                font-size: 29px;
+            }
+
+            .todo-buttons {
+                flex-wrap: wrap;
+            }
+
+            .count-area {
+                font-size: 13px;
+            }
+        }
+
+    </style>
+</head>
+
+
+<body>
+
+    <div class="container">
+
+        <!-- タイトル -->
+        <h1>My ToDo List</h1>
+
+        <!-- 今日の日付 -->
+        <div class="date" id="todayDate"></div>
+
+        <!-- 現在時刻 -->
+        <div class="clock" id="currentTime"></div>
+
+
+        <!-- ToDo入力エリア -->
+        <div class="input-area">
+
+            <input
+                type="text"
+                id="todoInput"
+                placeholder="今日やることを書いてみよう ✨"
+                aria-label="新しいToDo"
+            >
+
+            <div class="input-datetime">
+
+                <input
+                    type="date"
+                    id="dateInput"
+                    aria-label="予定の日付"
+                >
+
+                <input
+                    type="time"
+                    id="timeInput"
+                    aria-label="予定の時刻"
+                >
+
+            </div>
+
+            <button id="addButton">
+                ＋ ToDoを追加
+            </button>
+
+        </div>
+
+
+        <!-- 件数表示 -->
+        <div class="count-area">
+
+            <span id="remainingCount">
+                未完了：0件
+            </span>
+
+            <span id="totalCount">
+                全体：0件
+            </span>
+
+        </div>
+
+
+        <!-- ToDoリスト -->
+        <ul id="todoList"></ul>
+
+        <!-- ToDoがないときの表示 -->
+        <div id="emptyMessage" class="empty-message">
+            まだToDoはありません 🫧<br>
+            今日やることを追加してみよう！
+        </div>
+
+    </div>
+
+
+    <script>
+
+        /* =========================
+           1. 今日の日付と現在時刻
+        ========================= */
+
+        function showTodayDate() {
+
+            const now = new Date();
+
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const day = now.getDate();
+
+            const weekdays = [
+                "日", "月", "火", "水", "木", "金", "土"
+            ];
+
+            const weekday = weekdays[now.getDay()];
+
+            document.getElementById("todayDate").textContent =
+                `${year}年${month}月${day}日（${weekday}）`;
+        }
+
+
+        function showCurrentTime() {
+
+            const now = new Date();
+
+            const hours = String(now.getHours()).padStart(2, "0");
+            const minutes = String(now.getMinutes()).padStart(2, "0");
+            const seconds = String(now.getSeconds()).padStart(2, "0");
+
+            document.getElementById("currentTime").textContent =
+                `${hours}:${minutes}:${seconds}`;
+        }
+
+
+        showTodayDate();
+        showCurrentTime();
+
+
+        setInterval(function () {
+
+            showTodayDate();
+            showCurrentTime();
+
+        }, 1000);
+
+
+
+        /* =========================
+           2. ToDoの保存と読み込み
+        ========================= */
+
+        let todos = [];
+
+
+        function saveTodos() {
+
+            try {
+
+                localStorage.setItem(
+                    "myTodos",
+                    JSON.stringify(todos)
+                );
+
+            } catch (error) {
+
+                console.error("ToDoを保存できませんでした。", error);
+
+            }
+        }
+
+
+        function loadTodos() {
+
+            try {
+
+                const savedTodos = localStorage.getItem("myTodos");
+
+                if (savedTodos) {
+
+                    const parsedTodos = JSON.parse(savedTodos);
+
+                    if (Array.isArray(parsedTodos)) {
+
+                        todos = parsedTodos
+                            .filter(todo =>
+                                todo &&
+                                typeof todo.text === "string"
+                            )
+                            .map(todo => ({
+
+                                text: todo.text,
+
+                                completed: todo.completed === true,
+
+                                date: typeof todo.date === "string"
+                                    ? todo.date
+                                    : "",
+
+                                time: typeof todo.time === "string"
+                                    ? todo.time
+                                    : ""
+
+                            }));
+
+                    }
+
+                }
+
+            } catch (error) {
+
+                console.error("ToDoを読み込めませんでした。", error);
+
+                todos = [];
+
+            }
+        }
+
+
+
+        /* =========================
+           3. 日時の表示
+        ========================= */
+
+        function makeDateTimeText(todo) {
+
+            if (todo.date && todo.time) {
+
+                const date = todo.date.replace(/-/g, "/");
+
+                return `${date} ${todo.time}`;
+
+            }
+
+            if (todo.date) {
+
+                return todo.date.replace(/-/g, "/");
+
+            }
+
+            if (todo.time) {
+
+                return todo.time;
+
+            }
+
+            return "日時の設定なし";
+
+        }
+
+
+
+        /* =========================
+           4. ToDoリストの表示
+        ========================= */
+
+        function showTodos() {
+
+            const todoList = document.getElementById("todoList");
+
+            const emptyMessage =
+                document.getElementById("emptyMessage");
+
+            todoList.textContent = "";
+
+
+            // 未完了のToDoを数える
+            const remaining = todos.filter(
+                todo => !todo.completed
+            ).length;
+
+
+            document.getElementById("remainingCount").textContent =
+                `未完了：${remaining}件`;
+
+            document.getElementById("totalCount").textContent =
+                `全体：${todos.length}件`;
+
+
+            // ToDoがない場合の表示
+            emptyMessage.style.display =
+                todos.length === 0 ? "block" : "none";
+
+
+            todos.forEach(function (todo, index) {
+
+                const li = document.createElement("li");
+
+                li.className = "todo-item";
+
+
+                // メイン部分
+                const main = document.createElement("div");
+
+                main.className = "todo-main";
+
+
+                // 猫のチェックボックス
+                const checkbox = document.createElement("input");
+
+                checkbox.type = "checkbox";
+                checkbox.className = "cat-checkbox";
+                checkbox.checked = todo.completed;
+
+                checkbox.setAttribute(
+                    "aria-label",
+                    `${todo.text}を完了にする`
+                );
+
+
+                checkbox.addEventListener("change", function () {
+
+                    todos[index].completed = checkbox.checked;
+
+                    saveTodos();
+
+                    showTodos();
+
+                });
+
+
+                // ToDoの文章
+                const text = document.createElement("span");
+
+                text.className = "todo-text";
+                text.textContent = todo.text;
+
+                if (todo.completed) {
+
+                    text.classList.add("completed");
+
+                }
+
+
+                main.appendChild(checkbox);
+                main.appendChild(text);
+
+
+                // 日時
+                const dateTime = document.createElement("div");
+
+                dateTime.className = "todo-datetime";
+
+                dateTime.textContent =
+                    "📅 " + makeDateTimeText(todo);
+
+
+                // ボタンエリア
+                const buttons = document.createElement("div");
+
+                buttons.className = "todo-buttons";
+
+
+                // 編集ボタン
+                const editButton = document.createElement("button");
+
+                editButton.textContent = "日時を編集";
+                editButton.className = "edit-button";
+
+
+                // 削除ボタン
+                const deleteButton = document.createElement("button");
+
+                deleteButton.textContent = "削除";
+                deleteButton.className = "delete-button";
+
+
+                // 編集エリア
+                const editArea = document.createElement("div");
+
+                editArea.className = "edit-area";
+
+
+                // 日付入力
+                const editDate = document.createElement("input");
+
+                editDate.type = "date";
+                editDate.value = todo.date || "";
+
+
+                // 時刻入力
+                const editTime = document.createElement("input");
+
+                editTime.type = "time";
+                editTime.value = todo.time || "";
+
+
+                // 保存ボタン
+                const saveButton = document.createElement("button");
+
+                saveButton.textContent = "保存";
+
+
+                editArea.appendChild(editDate);
+                editArea.appendChild(editTime);
+                editArea.appendChild(saveButton);
+
+
+                // 編集ボタンの操作
+                editButton.addEventListener("click", function () {
+
+                    if (editArea.style.display === "flex") {
+
+                        editArea.style.display = "none";
+
+                    } else {
+
+                        editArea.style.display = "flex";
+
+                    }
+
+                });
+
+
+                // 日時を保存
+                saveButton.addEventListener("click", function () {
+
+                    todos[index].date = editDate.value;
+
+                    todos[index].time = editTime.value;
+
+                    saveTodos();
+
+                    showTodos();
+
+                });
+
+
+                // ToDoを削除
+                deleteButton.addEventListener("click", function () {
+
+                    todos.splice(index, 1);
+
+                    saveTodos();
+
+                    showTodos();
+
+                });
+
+
+                buttons.appendChild(editButton);
+                buttons.appendChild(deleteButton);
+
+
+                li.appendChild(main);
+                li.appendChild(dateTime);
+                li.appendChild(buttons);
+                li.appendChild(editArea);
+
+
+                todoList.appendChild(li);
+
+            });
+
+        }
+
+
+
+        /* =========================
+           5. ToDoの追加
+        ========================= */
+
+        function addTodo() {
+
+            const todoInput =
+                document.getElementById("todoInput");
+
+            const dateInput =
+                document.getElementById("dateInput");
+
+            const timeInput =
+                document.getElementById("timeInput");
+
+
+            const todoText = todoInput.value.trim();
+
+
+            // 空白だけの場合は追加しない
+            if (todoText === "") {
+
+                todoInput.focus();
+
+                return;
+
+            }
+
+
+            // ToDoを追加
+            todos.push({
+
+                text: todoText,
+
+                completed: false,
+
+                date: dateInput.value,
+
+                time: timeInput.value
+
+            });
+
+
+            saveTodos();
+
+            showTodos();
+
+
+            // 入力欄を空にする
+            todoInput.value = "";
+
+            dateInput.value = "";
+
+            timeInput.value = "";
+
+
+            todoInput.focus();
+
+        }
+
+
+
+        /* =========================
+           6. ボタン・キーボード操作
+        ========================= */
+
+        document.getElementById("addButton")
+            .addEventListener("click", addTodo);
+
+
+        document.getElementById("todoInput")
+            .addEventListener("keydown", function (event) {
+
+                if (event.key === "Enter") {
+
+                    addTodo();
+
+                }
+
+            });
+
+
+
+        /* =========================
+           7. 最初の読み込み
+        ========================= */
+
+        loadTodos();
+
+        showTodos();
+
+    </script>
+
+</body>
+
+</html>
